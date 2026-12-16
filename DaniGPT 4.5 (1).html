@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DaniGPT 4.5 — De Eerste-Date Intake</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #1a2340 0%, #0b0f19 65%);
+      color: #f1f5f9;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .choice-selected {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(236, 72, 153, 0.24)) !important;
+      border-color: #ec4899 !important;
+      box-shadow: 0 6px 20px -4px rgba(236, 72, 153, 0.28);
+    }
+
+    .day-selected {
+      background: linear-gradient(135deg, #6366f1, #ec4899) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .runaway-btn {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] selection:bg-pink-500/30 selection:text-pink-200">
+
+  <!-- CONFETTI OVERLAY CANVAS -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- STICKY TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-[#131a2a]/90 backdrop-blur-md border-b border-white/10 px-3.5 sm:px-5 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366f1] to-[#ec4899] flex items-center justify-center text-lg shrink-0 shadow-lg shadow-indigo-500/30">
+          🧪
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-bold text-sm sm:text-base tracking-tight text-white whitespace-nowrap">DaniGPT 4.5</span>
+            <button
+              id="openDisclaimerBtn"
+              type="button"
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 active:scale-95 transition cursor-pointer whitespace-nowrap"
+            >
+              100% Wetenschap*
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11.5px] text-slate-400 mt-0.5 truncate">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] shrink-0"></span>
+            <span class="truncate">Officiële Borrel-Intake voor Dani</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Indicator Badge -->
+      <div id="stepBadge" class="shrink-0 bg-[#1b2438] border border-white/10 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200">
+        Patch v4.5
+      </div>
+    </div>
+  </header>
+
+  <!-- TOP PROGRESS BAR -->
+  <div class="w-full h-1 bg-white/5 sticky top-[61px] z-20">
+    <div
+      id="progressBar"
+      class="h-full bg-gradient-to-r from-[#6366f1] to-[#ec4899] transition-all duration-300 ease-out"
+      style="width: 14%;"
+    ></div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 flex flex-col justify-center w-full max-w-md mx-auto px-4 py-6 pb-10">
+    <div
+      id="screenCard"
+      class="bg-[#131a2a] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-2xl shadow-black/50 animate-card"
+    >
+      <!-- Dynamic Step Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- DISCLAIMER MODAL ("100% Wetenschap*") -->
+  <div
+    id="disclaimerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+  >
+    <div class="bg-[#131a2a] border border-white/15 rounded-3xl max-w-sm w-full p-5 sm:p-6 relative shadow-2xl animate-card">
+      <button
+        id="closeDisclaimerBtn"
+        type="button"
+        aria-label="Sluiten"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#1b2438] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition"
+      >
+        ✕
+      </button>
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-pink-500/15 text-pink-300 border border-pink-500/30 mb-3">
+        🕵️‍♂️ Officiële Systeeminfo
+      </div>
+      <h3 class="text-lg font-extrabold text-white mb-2">*Kleine lettertjes</h3>
+      <p class="text-sm text-slate-300 leading-relaxed mb-3">
+        <strong class="text-white">DaniGPT 4.5</strong> heeft op speciaal verzoek van de eindgebruiker die 4 extra letters uit haar naam verwijderd, waardoor de borrel-compatibiliteit direct is geüpgraded van 99,8% naar <strong class="text-emerald-400">100%</strong>.
+      </p>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Dit onderzoek wordt voor 100% gefinancierd en gesponsord door <strong class="text-white">Gijs</strong> om gokwerk, lauwe drankjes en onhandige data wetenschappelijk uit te sluiten.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // --- APPLICATION STATE (4 light, low-pressure questions) ---
+      const state = {
+        step: 0, // 0=Intro, 1=Drankje, 2=Snacks, 3=Waar, 4=Wanneer, 5=Loader, 6=Resultaat
+        drink: '',
+        drinkCustom: '',
+        snack: '',
+        where: '',
+        whereCustom: '',
+        days: [],
+        whenCustom: ''
+      };
+
+      // --- QUESTION DEFINITIONS ---
+      const drinkOptions = [
+        {
+          val: 'Goed glas wijn 🍷',
+          emoji: '🍷',
+          title: 'Goed glas wijn',
+          desc: 'Wit, rood of rosé — klassiek en gezellig',
+          toast: '🤖 AI-logboek: Uitstekende smaak gedetecteerd. Wijnkaart wordt alvast gescand.'
+        },
+        {
+          val: 'Cocktails (of Gin-Tonic) 🍸',
+          emoji: '🍸',
+          title: 'Cocktails (of Gin-Tonic)',
+          desc: 'Meteen goed beginnen, geen half werk',
+          toast: '🤖 AI-logboek: Kijk, Dani komt niet voor lauwe thee. Pluspunten!'
+        },
+        {
+          val: 'Speciaalbiertje van de tap 🍻',
+          emoji: '🍻',
+          title: 'Speciaalbiertje van de tap',
+          desc: 'Lekker nuchter en gezellig',
+          toast: '🤖 AI-logboek: Bonus-score bij Gijs zojuist met +400% gestegen.'
+        },
+        {
+          val: 'Koffie, fris of 0.0% ☕',
+          emoji: '☕',
+          title: 'Koffie, fris of 0.0%',
+          desc: 'Relaxed beginnen en scherp blijven',
+          toast: '🤖 AI-logboek: Heel verstandig, dan onthoud je tenminste zijn slechte grappen.'
+        }
+      ];
+
+      const snackOptions = [
+        {
+          val: 'Bitterballen of nacho’s erbij 🧀',
+          emoji: '🧀',
+          title: 'Bitterballen of nacho’s erbij',
+          desc: 'Een borrel zonder snacks is wetenschappelijk onverantwoord',
+          toast: '🤖 AI-logboek: 100% eens. Mensen die bitterballen weigeren zijn niet te vertrouwen.'
+        },
+        {
+          val: 'Goede borrelplank om te delen 🫒',
+          emoji: '🫒',
+          title: 'Goede borrelplank om te delen',
+          desc: 'Kaasjes, worst, olijven — meteen goed geregeld',
+          toast: '🤖 AI-logboek: Kijk, bourgondische instelling. Wordt direct genoteerd!'
+        },
+        {
+          val: 'Gewoon lekker een hapje eten 🍝',
+          emoji: '🍝',
+          title: 'Gewoon lekker een hapje eten',
+          desc: 'Hoeft er thuis ook niet meer gekookt te worden',
+          toast: '🤖 AI-logboek: Sterke move. Meteen combineren met goed eten.'
+        },
+        {
+          val: 'Gewoon beginnen met een drankje ✨',
+          emoji: '✨',
+          title: 'Gewoon beginnen met een drankje',
+          desc: 'Lekker laagdrempelig, bestellen kan altijd nog',
+          toast: '🤖 AI-logboek: Relaxt! Mocht iemand trek krijgen, roepen we gewoon de bediening.'
+        }
+      ];
+
+      const whereOptions = [
+        {
+          val: 'Gezellige bar in Groningen stad 🏙️',
+          emoji: '🏙️',
+          title: 'Gezellige bar in Groningen stad',
+          desc: 'Levendig, goede sfeer en genoeg leuke plekken',
+          toast: '🤖 AI-logboek: Stad-modus geactiveerd. Goede borrelplekken genoeg!'
+        },
+        {
+          val: 'Ergens knus in de buurt / tussenin 📍',
+          emoji: '📍',
+          title: 'Ergens knus in de buurt / tussenin',
+          desc: 'Lekker dichtbij en relaxte sfeer zonder gedoe',
+          toast: '🤖 AI-logboek: Praktisch én gezellig. Nul reistijd-stress.'
+        },
+        {
+          val: 'Drankje + iets doen (poolen / spelletje) 🎯',
+          emoji: '🎯',
+          title: 'Drankje + iets doen (poolen / spelletje)',
+          desc: 'Meteen testen wie er slecht tegen z’n verlies kan',
+          toast: '🤖 AI-logboek: Waarschuwing: competitieve sfeer gedetecteerd 😏'
+        },
+        {
+          val: 'Verras me — Gijs mag kiezen 🎲',
+          emoji: '🎲',
+          title: 'Verras me — Gijs mag kiezen',
+          desc: 'Leg de druk maar gewoon volledig bij de sponsor neer',
+          toast: '🤖 AI-logboek: Uitdaging geaccepteerd namens Gijs.'
+        }
+      ];
+
+      const dayChipList = [
+        'Donderdagavond',
+        'Vrijdagavond',
+        'Zaterdagavond',
+        'Zondagmiddag / -avond',
+        'Volgende week doordeweeks',
+        'Volgend weekend'
+      ];
+
+      // --- DOM REFERENCES ---
+      const screenCard = document.getElementById('screenCard');
+      const stepBadge = document.getElementById('stepBadge');
+      const progressBar = document.getElementById('progressBar');
+      const disclaimerModal = document.getElementById('disclaimerModal');
+      const openDisclaimerBtn = document.getElementById('openDisclaimerBtn');
+      const closeDisclaimerBtn = document.getElementById('closeDisclaimerBtn');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+
+      // --- MODAL HANDLERS ---
+      openDisclaimerBtn.addEventListener('click', () => {
+        disclaimerModal.classList.remove('hidden');
+        disclaimerModal.classList.add('flex');
+      });
+
+      closeDisclaimerBtn.addEventListener('click', () => {
+        disclaimerModal.classList.add('hidden');
+        disclaimerModal.classList.remove('flex');
+      });
+
+      disclaimerModal.addEventListener('click', (e) => {
+        if (e.target === disclaimerModal) {
+          disclaimerModal.classList.add('hidden');
+          disclaimerModal.classList.remove('flex');
+        }
+      });
+
+      // --- ESCAPE HTML HELPER ---
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        }[m]));
+      }
+
+      // --- HEADER & PROGRESS UPDATER ---
+      function updateProgressUI() {
+        const meta = {
+          0: { badge: 'Patch v4.5', pct: '14%' },
+          1: { badge: 'Vraag 1 / 4', pct: '32%' },
+          2: { badge: 'Vraag 2 / 4', pct: '54%' },
+          3: { badge: 'Vraag 3 / 4', pct: '74%' },
+          4: { badge: 'Vraag 4 / 4', pct: '90%' },
+          5: { badge: 'Berekenen...', pct: '96%' },
+          6: { badge: '100% Match', pct: '100%' }
+        };
+        const current = meta[state.step] || meta[0];
+        stepBadge.textContent = current.badge;
+        progressBar.style.width = current.pct;
+      }
+
+      // --- TRIGGER CARD TRANSITION ---
+      function retriggerCardAnimation() {
+        screenCard.classList.remove('animate-card');
+        void screenCard.offsetWidth;
+        screenCard.classList.add('animate-card');
+      }
+
+      // --- BUILD FINAL SUMMARY STRINGS ---
+      function getSummaryValues() {
+        const cleanDrinkCustom = state.drinkCustom.trim();
+        const finalDrink = cleanDrinkCustom
+          ? (state.drink && state.drink !== cleanDrinkCustom ? `${state.drink} (${cleanDrinkCustom})` : cleanDrinkCustom)
+          : state.drink;
+
+        const cleanWhereCustom = state.whereCustom.trim();
+        const finalWhere = cleanWhereCustom
+          ? (state.where && state.where !== cleanWhereCustom ? `${state.where} (${cleanWhereCustom})` : cleanWhereCustom)
+          : state.where;
+
+        const finalWhen = [
+          state.days.length > 0 ? state.days.join(', ') : '',
+          state.whenCustom.trim()
+        ].filter(Boolean).join(' • ');
+
+        return {
+          finalDrink: finalDrink || 'Verras me maar 🥂',
+          finalSnack: state.snack || 'Zien we daar wel ✨',
+          finalWhere: finalWhere || 'In overleg 📍',
+          finalWhen: finalWhen || 'Binnenkort'
+        };
+      }
+
+      function buildWhatsAppMessage() {
+        const { finalDrink, finalSnack, finalWhere, finalWhen } = getSummaryValues();
+        return (
+          `Oké Gijs, ik heb DaniGPT 4.5 ingevuld 😌📋\n\n` +
+          `🥂 Eerste rondje: ${finalDrink}\n` +
+          `🧀 Eten / Snacks: ${finalSnack}\n` +
+          `📍 Waar: ${finalWhere}\n` +
+          `📅 Ik kan: ${finalWhen}\n\n` +
+          `Zeg maar welke dag met jouw agenda matcht!`
+        );
+      }
+
+      // --- MAIN RENDER ENGINE ---
+      function renderStep() {
+        updateProgressUI();
+        retriggerCardAnimation();
+
+        // STEP 0: INTRO
+        if (state.step === 0) {
+          screenCard.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-pink-500/15 text-pink-300 border border-pink-500/35 mb-3.5">
+              ⚡ Hotfix v4.5: 'Dani'-update voltooid
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug mb-2.5">
+              Hoi Dani 👋 Tijd voor het Officiële Borrel-Onderzoek
+            </h1>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+              Die 4 extra letters zijn per direct uit het systeem verwijderd — waardoor jullie match-score meteen van 99,8% naar <strong class="text-emerald-400">100%</strong> is geschoten.
+            </p>
+            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+              Omdat Gijs helaas niet kan gedachtenlezen: beantwoord <strong class="text-slate-200">4 korte vragen</strong> (20 seconden), dan weet hij precies het <em>wat, waar en wanneer</em> voor dat drankje.
+            </p>
+            <button
+              id="startIntakeBtn"
+              type="button"
+              class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#6366f1] to-[#ec4899] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/30 hover:opacity-95 active:scale-[0.98] transition cursor-pointer"
+            >
+              🚀 Start de 20-seconden intake
+            </button>
+          `;
+
+          document.getElementById('startIntakeBtn').addEventListener('click', () => {
+            state.step = 1;
+            renderStep();
+          });
+          return;
+        }
+
+        // STEP 1: DRANKJE
+        if (state.step === 1) {
+          renderSingleChoiceStep({
+            heading: '1. Vloeibare brandstof 🥂',
+            subheading: 'Gijs trakteert het eerste rondje. Wat staat er idealiter voor je neus?',
+            options: drinkOptions,
+            stateKey: 'drink',
+            customKey: 'drinkCustom',
+            customPlaceholder: 'Of typ je eigen favoriete drankje...'
+          });
+          return;
+        }
+
+        // STEP 2: SNACKS / ETEN
+        if (state.step === 2) {
+          renderSingleChoiceStep({
+            heading: '2. De Snack-Factor 🧆',
+            subheading: 'Cruciale controle-vraag voor de horeca-selectie: hoe staan we tegenover eten erbij?',
+            options: snackOptions,
+            stateKey: 'snack',
+            customKey: null,
+            customPlaceholder: null
+          });
+          return;
+        }
+
+        // STEP 3: WAAR
+        if (state.step === 3) {
+          renderSingleChoiceStep({
+            heading: '3. Locatie & Setting 📍',
+            subheading: 'Waar heb je het meeste zin in voor dat drankje?',
+            options: whereOptions,
+            stateKey: 'where',
+            customKey: 'whereCustom',
+            customPlaceholder: 'Specifieke plek of favoriete tent? (optioneel)'
+          });
+          return;
+        }
+
+        // STEP 4: WANNEER (MULTI-SELECT)
+        if (state.step === 4) {
+          const canProceed = state.days.length > 0 || state.whenCustom.trim().length > 0;
+
+          const dayButtonsHtml = dayChipList.map((day, index) => {
+            const isSelected = state.days.includes(day);
+            return `
+              <button
+                type="button"
+                data-day-idx="${index}"
+                class="day-btn py-3 px-2.5 rounded-2xl bg-[#1b2438] border border-white/10 text-slate-200 text-xs sm:text-[13px] font-bold text-center transition active:scale-95 cursor-pointer ${isSelected ? 'day-selected' : 'hover:border-white/25'}"
+              >
+                ${escapeHtml(day)}
+              </button>
+            `;
+          }).join('');
+
+          screenCard.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-2.5">
+              📅 Laatste vraag • Meerdere opties mogelijk
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight mb-1.5">
+              4. Wanneer ben je vrij, Dani?
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+              Tik gerust <strong class="text-slate-200">meerdere momenten</strong> aan die voor jou relaxt uitkomen, dan kijkt Gijs meteen welke avond matcht:
+            </p>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+              ${dayButtonsHtml}
+            </div>
+
+            <input
+              id="whenCustomInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Of typ specifieke dagen/data (bijv. volgende week wo of vr)"
+              value="${escapeHtml(state.whenCustom)}"
+              class="w-full bg-[#0b0f19]/70 border border-white/10 focus:border-[#6366f1] focus:outline-none rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-white placeholder-slate-500 mb-3.5 transition"
+            />
+
+            <div
+              id="dayToast"
+              class="${state.days.length > 0 ? 'block' : 'hidden'} rounded-2xl bg-indigo-500/10 border border-dashed border-indigo-400/40 px-3.5 py-2.5 text-xs text-indigo-200 leading-relaxed mb-4"
+            >
+              🤖 AI-logboek: Top! Hoe meer opties je aanvinkt, hoe sneller dat drankje staat.
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button
+                id="backBtnStep4"
+                type="button"
+                class="py-3.5 px-4 rounded-2xl bg-[#1b2438] border border-white/10 text-slate-300 font-bold text-sm hover:text-white active:scale-95 transition cursor-pointer"
+              >
+                ←
+              </button>
+              <button
+                id="calcPlanBtn"
+                type="button"
+                ${canProceed ? '' : 'disabled'}
+                class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#6366f1] to-[#ec4899] text-white font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              >
+                📊 Bereken ons Borrelplan
+              </button>
+            </div>
+          `;
+
+          // Bind multi-select day chips
+          screenCard.querySelectorAll('.day-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const dayName = dayChipList[Number(btn.getAttribute('data-day-idx'))];
+              if (state.days.includes(dayName)) {
+                state.days = state.days.filter((d) => d !== dayName);
+              } else {
+                state.days.push(dayName);
+              }
+              renderStep();
+            });
+          });
+
+          // Bind custom input without full re-render on each keystroke
+          const whenInput = document.getElementById('whenCustomInput');
+          const calcPlanBtn = document.getElementById('calcPlanBtn');
+          whenInput.addEventListener('input', (e) => {
+            state.whenCustom = e.target.value;
+            calcPlanBtn.disabled = !(state.days.length > 0 || state.whenCustom.trim().length > 0);
+          });
+
+          document.getElementById('backBtnStep4').addEventListener('click', () => {
+            state.step = 3;
+            renderStep();
+          });
+
+          calcPlanBtn.addEventListener('click', () => {
+            state.step = 5;
+            renderStep();
+          });
+          return;
+        }
+
+        // STEP 5: FAKE AI CALCULATION LOADER (~2s)
+        if (state.step === 5) {
+          screenCard.innerHTML = `
+            <div class="py-8 px-2 text-center">
+              <div class="w-12 h-12 rounded-full border-4 border-indigo-500/20 border-t-[#ec4899] animate-spin mx-auto mb-5"></div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white mb-2">
+                Dani's Borrelplan berekenen...
+              </h2>
+              <p id="loaderStatusText" class="text-xs sm:text-sm text-indigo-300 font-medium min-h-[22px]">
+                Smaakprofiel koppelen aan beste borrelplekken...
+              </p>
+            </div>
+          `;
+
+          setTimeout(() => {
+            const el = document.getElementById('loaderStatusText');
+            if (el) el.textContent = 'Beschikbare dagen naast de agenda van Gijs leggen...';
+          }, 700);
+
+          setTimeout(() => {
+            const el = document.getElementById('loaderStatusText');
+            if (el) el.textContent = '100,0% Borrel-Match bevestigd ✓';
+          }, 1400);
+
+          setTimeout(() => {
+            state.step = 6;
+            renderStep();
+            fireConfetti();
+          }, 2050);
+          return;
+        }
+
+        // STEP 6: RESULT DOSSIER
+        if (state.step === 6) {
+          const { finalDrink, finalSnack, finalWhere, finalWhen } = getSummaryValues();
+
+          screenCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                ✅ 100% Match Bevestigd
+              </span>
+              <button
+                id="editAnswersBtn"
+                type="button"
+                class="text-xs text-slate-400 hover:text-white underline cursor-pointer"
+              >
+                Aanpassen
+              </button>
+            </div>
+
+            <h2 class="text-xl font-extrabold text-white tracking-tight mb-1.5">
+              Het Dani × Gijs Borrelplan 🥂
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+              Alles staat netjes op een rij, <strong class="text-white">Dani</strong>. Stuur je dossier hieronder met 1 tik naar Gijs, dan prikt hij de dag en regelt hij de rest:
+            </p>
+
+            <!-- Summary Dossier Receipt -->
+            <div class="rounded-2xl bg-[#1b2438] border border-dashed border-pink-500/45 p-4 mb-5 space-y-2.5 text-xs sm:text-sm">
+              <div class="flex items-start justify-between gap-3 pb-2 border-b border-white/5">
+                <span class="text-slate-400 shrink-0">Eerste rondje</span>
+                <span class="font-bold text-white text-right">${escapeHtml(finalDrink)}</span>
+              </div>
+              <div class="flex items-start justify-between gap-3 pb-2 border-b border-white/5">
+                <span class="text-slate-400 shrink-0">Eten / Snacks</span>
+                <span class="font-bold text-white text-right">${escapeHtml(finalSnack)}</span>
+              </div>
+              <div class="flex items-start justify-between gap-3 pb-2 border-b border-white/5">
+                <span class="text-slate-400 shrink-0">Waar / Setting</span>
+                <span class="font-bold text-white text-right">${escapeHtml(finalWhere)}</span>
+              </div>
+              <div class="flex items-start justify-between gap-3">
+                <span class="text-slate-400 shrink-0">Dani kan op</span>
+                <span class="font-bold text-emerald-300 text-right">${escapeHtml(finalWhen)}</span>
+              </div>
+            </div>
+
+            <!-- Primary Emerald WhatsApp CTA -->
+            <button
+              id="sendWaBtn"
+              type="button"
+              class="w-full py-3.5 px-4 rounded-2xl bg-[#10b981] hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-[15px] shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition mb-2.5 cursor-pointer"
+            >
+              💬 Stuur mijn antwoorden naar Gijs
+            </button>
+
+            <!-- Secondary Copy Button -->
+            <button
+              id="copyResultBtn"
+              type="button"
+              class="w-full py-3 px-4 rounded-2xl bg-[#1b2438] hover:bg-[#232e47] border border-white/10 text-slate-200 font-semibold text-xs sm:text-sm active:scale-[0.98] transition mb-2 cursor-pointer"
+            >
+              📋 Of kopieer resultaat voor WhatsApp
+            </button>
+
+            <!-- Playful Dodging Runaway Button -->
+            <div class="relative h-12 flex items-center justify-center overflow-visible mt-1">
+              <button
+                id="runawayBtn"
+                type="button"
+                class="runaway-btn py-2 px-3.5 rounded-xl bg-transparent border border-white/10 text-slate-400 text-xs font-medium whitespace-nowrap cursor-pointer"
+              >
+                Advies negeren
+              </button>
+            </div>
+          `;
+
+          // Edit answers handler
+          document.getElementById('editAnswersBtn').addEventListener('click', () => {
+            state.step = 1;
+            renderStep();
+          });
+
+          // Primary WhatsApp button
+          document.getElementById('sendWaBtn').addEventListener('click', () => {
+            const msg = buildWhatsAppMessage();
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+          });
+
+          // Secondary Clipboard Copy button (with reliable fallback for iFrame / WebView)
+          const copyBtn = document.getElementById('copyResultBtn');
+          copyBtn.addEventListener('click', () => {
+            const msg = buildWhatsAppMessage();
+            const temp = document.createElement('textarea');
+            temp.value = msg;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.top = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            temp.setSelectionRange(0, 99999);
+
+            let ok = false;
+            try {
+              ok = document.execCommand('copy');
+            } catch (err) {
+              ok = false;
+            }
+            document.body.removeChild(temp);
+
+            if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(msg).catch(() => {});
+            }
+
+            copyBtn.textContent = '✅ Gekopieerd! Plak hem bij Gijs in WhatsApp';
+            copyBtn.classList.add('border-emerald-500/50', 'text-emerald-300');
+            fireConfetti();
+
+            setTimeout(() => {
+              copyBtn.textContent = '📋 Of kopieer resultaat voor WhatsApp';
+              copyBtn.classList.remove('border-emerald-500/50', 'text-emerald-300');
+            }, 3200);
+          });
+
+          // Dodging Runaway Button
+          const runawayBtn = document.getElementById('runawayBtn');
+          const runawayLines = [
+            'Error 404: Knop weigert',
+            'Nice try Dani 😏',
+            'Wetenschappelijk onmogelijk',
+            'Systeem zegt nee'
+          ];
+          let dodgeIdx = 0;
+
+          function dodge(e) {
+            if (e) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+            runawayBtn.textContent = runawayLines[dodgeIdx % runawayLines.length];
+            dodgeIdx++;
+            runawayBtn.classList.add('border-pink-500/40', 'text-pink-300', 'bg-[#1b2438]');
+
+            const offsetX = (Math.random() * 150) - 75;
+            const offsetY = (Math.random() * 44) - 22;
+            runawayBtn.style.transform = `translate(${offsetX.toFixed(0)}px, ${offsetY.toFixed(0)}px)`;
+          }
+
+          runawayBtn.addEventListener('mouseenter', dodge);
+          runawayBtn.addEventListener('touchstart', dodge, { passive: false });
+          runawayBtn.addEventListener('click', dodge);
+        }
+      }
+
+      // --- REUSABLE SINGLE-CHOICE QUESTION RENDERER (Steps 1, 2, 3) ---
+      function renderSingleChoiceStep({ heading, subheading, options, stateKey, customKey, customPlaceholder }) {
+        const selectedValue = state[stateKey];
+        const selectedOption = options.find((o) => o.val === selectedValue);
+        const customValue = customKey ? state[customKey] : '';
+        const canProceed = Boolean(selectedValue) || (customKey && customValue.trim().length > 0);
+
+        const optionsHtml = options.map((opt, idx) => {
+          const isSelected = selectedValue === opt.val;
+          return `
+            <button
+              type="button"
+              data-opt-idx="${idx}"
+              class="single-opt-btn w-full rounded-2xl bg-[#1b2438] border border-white/10 p-3.5 text-left flex items-center justify-between gap-3 transition active:scale-[0.985] cursor-pointer ${isSelected ? 'choice-selected' : 'hover:border-white/25'}"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-2xl shrink-0">${opt.emoji}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white leading-snug">${escapeHtml(opt.title)}</div>
+                  <div class="text-xs text-slate-400 mt-0.5 leading-snug">${escapeHtml(opt.desc)}</div>
+                </div>
+              </div>
+              <div class="w-5 h-5 rounded-full border ${isSelected ? 'bg-[#ec4899] border-[#ec4899] text-white' : 'border-white/20 text-transparent'} flex items-center justify-center text-xs font-bold shrink-0">
+                ✓
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const customInputHtml = customKey
+          ? `
+            <input
+              id="customStepInput"
+              type="text"
+              autocomplete="off"
+              placeholder="${escapeHtml(customPlaceholder)}"
+              value="${escapeHtml(customValue)}"
+              class="w-full bg-[#0b0f19]/70 border border-white/10 focus:border-[#6366f1] focus:outline-none rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-white placeholder-slate-500 mb-3.5 transition"
+            />
+          `
+          : '';
+
+        screenCard.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight mb-1.5">
+            ${escapeHtml(heading)}
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+            ${escapeHtml(subheading)}
+          </p>
+
+          <div class="space-y-2.5 mb-3.5">
+            ${optionsHtml}
+          </div>
+
+          <!-- Witty AI-logboek Toast -->
+          <div
+            id="aiLogToast"
+            class="${selectedOption ? 'block' : 'hidden'} rounded-2xl bg-indigo-500/10 border border-dashed border-indigo-400/45 px-3.5 py-2.5 text-xs text-indigo-200 leading-relaxed mb-3.5"
+          >
+            ${selectedOption ? escapeHtml(selectedOption.toast) : ''}
+          </div>
+
+          ${customInputHtml}
+
+          <div class="flex items-center gap-2.5 mt-1">
+            <button
+              id="stepBackBtn"
+              type="button"
+              class="py-3.5 px-4 rounded-2xl bg-[#1b2438] border border-white/10 text-slate-300 font-bold text-sm hover:text-white active:scale-95 transition cursor-pointer"
+            >
+              ←
+            </button>
+            <button
+              id="stepNextBtn"
+              type="button"
+              ${canProceed ? '' : 'disabled'}
+              class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#6366f1] to-[#ec4899] text-white font-bold text-sm shadow-lg shadow-indigo-500/30 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              Volgende →
+            </button>
+          </div>
+        `;
+
+        // Option click listeners
+        screenCard.querySelectorAll('.single-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-opt-idx'));
+            state[stateKey] = options[idx].val;
+            renderStep();
+          });
+        });
+
+        // Optional custom text input listener
+        const stepNextBtn = document.getElementById('stepNextBtn');
+        if (customKey) {
+          const customInput = document.getElementById('customStepInput');
+          customInput.addEventListener('input', (e) => {
+            state[customKey] = e.target.value;
+            const validNow = Boolean(state[stateKey]) || state[customKey].trim().length > 0;
+            stepNextBtn.disabled = !validNow;
+          });
+        }
+
+        // Navigation buttons
+        document.getElementById('stepBackBtn').addEventListener('click', () => {
+          state.step = Math.max(0, state.step - 1);
+          renderStep();
+        });
+
+        stepNextBtn.addEventListener('click', () => {
+          if (customKey && !state[stateKey] && state[customKey].trim()) {
+            state[stateKey] = state[customKey].trim();
+            state[customKey] = '';
+          }
+          state.step += 1;
+          renderStep();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // --- LIGHTWEIGHT CONFETTI CELEBRATION ---
+      let particles = [];
+      let animFrame = null;
+
+      function resizeCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function fireConfetti() {
+        resizeCanvas();
+        const palette = ['#6366f1', '#ec4899', '#10b981', '#f472b6', '#fbbf24'];
+        for (let i = 0; i < 75; i++) {
+          particles.push({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: window.innerHeight * 0.45,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -(6 + Math.random() * 10),
+            size: 5 + Math.random() * 5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 11,
+            alpha: 1
+          });
+        }
+        if (!animFrame) loopConfetti();
+      }
+
+      function loopConfetti() {
+        const ctx = confettiCanvas.getContext('2d');
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vRot;
+          if (p.y > confettiCanvas.height * 0.72) p.alpha -= 0.03;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        particles = particles.filter((p) => p.alpha > 0 && p.y < confettiCanvas.height + 30);
+        if (particles.length > 0) {
+          animFrame = requestAnimationFrame(loopConfetti);
+        } else {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          animFrame = null;
+        }
+      }
+
+      // Initial render
+      renderStep();
+    })();
+  </script>
+</body>
+</html>
